@@ -1,0 +1,28 @@
+version: "3.8"
+
+networks:
+  backend:
+    driver: bridge
+
+services:
+  tidb:
+    image: docker.1panel.live/pingcap/tidb:latest
+    container_name: tidb
+    ports:
+      - "4000:4000"     # TiDB MySQL 协议端口
+      - "10080:10080"   # TiDB HTTP 状态端口
+    networks:
+      - backend
+
+  mysql:
+    image: docker.1panel.live/library/mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+    ports:
+      - "3307:3307"   # 为了防止和本地 MySQL 端口使用了 3307 冲突
+    networks:
+      - backend
+    depends_on:
+      - tidb
+
